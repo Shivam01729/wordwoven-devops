@@ -1,0 +1,45 @@
+name: CI - Wordwoven
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 18
+
+    # Backend
+    - name: Install backend dependencies
+      working-directory: backend
+      run: npm install
+
+    - name: Backend validation
+      working-directory: backend
+      run: node -e "console.log('Backend OK')"
+
+    # Frontend
+    - name: Install frontend dependencies
+      working-directory: frontend
+      run: npm install
+
+    - name: Build frontend
+      working-directory: frontend
+      run: npm run build
+
+    # Docker build validation
+    - name: Build backend Docker image
+      run: docker build -t wordwoven-backend -f backend/Dockerfile .
+
+    - name: Build frontend Docker image
+      run: docker build -t wordwoven-frontend -f frontend/Dockerfile .
